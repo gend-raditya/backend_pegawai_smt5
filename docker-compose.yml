@@ -1,0 +1,43 @@
+version: '3.8'
+
+services:
+  php-apache:
+    build: .
+    container_name: api-pegawai
+    ports:
+      - "8080:80"
+    volumes:
+      - .:/var/www/html
+    depends_on:
+      - mysql
+    environment:
+      DB_HOST: mysql
+      DB_NAME: db_pegawai
+      DB_USER: root
+      DB_PASS: root
+
+  mysql:
+    image: mysql:8.0
+    container_name: mysql-pegawai
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: db_pegawai
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: phpmyadmin-pegawai
+    restart: always
+    ports:
+      - "8081:80"
+    environment:
+      PMA_HOST: mysql
+      PMA_USER: root
+      PMA_PASSWORD: root
+    depends_on:
+      - mysql    
+
+volumes:
+  db_data:
